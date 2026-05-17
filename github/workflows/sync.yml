@@ -1,0 +1,30 @@
+name: Pipedrive Revenue Sync
+
+on:
+  schedule:
+    - cron: '0 6 * * *'   # 06:00 UTC = 07:00 CET (vinter) / 08:00 CEST (sommer)
+  workflow_dispatch:        # Manuel trigger fra GitHub Actions UI
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      - name: Opsæt Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installer dependencies
+        run: pip install requests
+
+      - name: Kør revenue sync
+        env:
+          E_CONOMIC_APP_SECRET:      ${{ secrets.E_CONOMIC_APP_SECRET }}
+          E_CONOMIC_AGREEMENT_TOKEN: ${{ secrets.E_CONOMIC_AGREEMENT_TOKEN }}
+          PIPEDRIVE_TOKEN:           ${{ secrets.PIPEDRIVE_TOKEN }}
+          READ_ONLY:                 ${{ vars.READ_ONLY }}
+        run: python pipedrive_sync.py
